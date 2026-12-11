@@ -20,7 +20,15 @@ export interface SessionState {
   isRevealed: boolean;
 }
 
-const HOST = process.env.NEXT_PUBLIC_HOST || "http://localhost:3000";
+// Override opcional; sem ele o cliente conecta na mesma origem da página.
+const HOST = process.env.NEXT_PUBLIC_HOST || "";
+// "true" força HTTP long-polling (sem upgrade para WebSocket).
+const POLLING_ONLY = process.env.NEXT_PUBLIC_SOCKET_POLLING_ONLY === "true";
+
+function connectSocket (): Socket {
+  const opts = POLLING_ONLY ? { transports: ["polling"] } : {};
+  return HOST ? io(HOST, opts) : io(opts);
+}
 
 export function useSession () {
   const router = useRouter();
@@ -87,7 +95,7 @@ export function useSession () {
 
   /** 🔹 Inicializa a conexão com o WebSocket */
   function initializeSocketConnection (storedUserId: string, storedUserName: string, storedUserTeam: Team | null): () => void {
-    socketRef.current = io(HOST);
+    socketRef.current = connectSocket();
     const socket = socketRef.current;
 
     socket.emit("join_room", { sessionId, userId: storedUserId, userName: storedUserName, team: storedUserTeam });
@@ -171,7 +179,7 @@ export function useSession () {
 
   /** 🔹 Cria uma nova sessão */
   function createSession (sessionName: string) {
-    socketRef.current = io(HOST);
+    socketRef.current = connectSocket();
     const socket = socketRef.current;
 
     const sessionId = uuidv4();
