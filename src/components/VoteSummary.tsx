@@ -40,10 +40,10 @@ export default function VoteSummary ({ participants }: VoteSummaryProps) {
         .filter(item => item.votes.length > 0);
 
 
-    const average = validVotes.length > 0
-        ? (validVotes.reduce((sum, val) => sum + val, 0) / validVotes.length).toFixed(1)
-        : "N/A";
-
+    // Sem votos numéricos (só "?" / "☕"), não há média: exibe "—" em vez de NaN.
+    const averageLabel = validVotes.length > 0
+        ? format.format(averageOf(validVotes))
+        : "—";
 
 
     return (
@@ -56,9 +56,7 @@ export default function VoteSummary ({ participants }: VoteSummaryProps) {
                 <div className="flex flex-col items-center">
                     <div className="text-gray-600 text-sm">{t("average")}:</div>
                     <div className="text-4xl font-bold text-gray-800">
-                        {
-                            new Intl.NumberFormat().format(Number(average))
-                        }
+                        {averageLabel}
                     </div>
                 </div>
 
