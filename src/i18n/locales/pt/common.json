@@ -31,5 +31,8 @@
   "teamOrganizer": "Organizador",
   "teamDev": "Dev",
   "teamQA": "QA",
-  "teamUX": "UX"
+  "teamUX": "UX",
+  "changeTeam": "Trocar time",
+  "save": "Salvar",
+  "cancel": "Cancelar"
 }

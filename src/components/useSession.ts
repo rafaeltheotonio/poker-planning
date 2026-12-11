@@ -44,6 +44,7 @@ export function useSession () {
 
   const [userId, setUserId] = useState<string>("");
   const [userName, setUserName] = useState<string>("");
+  const [userTeam, setUserTeam] = useState<Team | null>(null);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [inviteLink, setInviteLink] = useState<string>("");
@@ -65,6 +66,7 @@ export function useSession () {
 
     setUserId(storedUserId);
     setUserName(storedUserName);
+    setUserTeam(storedUserTeam);
     generateInviteLink();
 
     // Certifique-se de que a função de cleanup é sempre retornada
@@ -188,6 +190,25 @@ export function useSession () {
     return sessionId;
   }
 
+  /** 🔹 Troca o time do usuário atual sem sair da sessão */
+  function changeTeam (team: Team | null) {
+    if (team) localStorage.setItem("pokerUserTeam", team);
+    else localStorage.removeItem("pokerUserTeam");
+    setUserTeam(team);
+
+    // Reenvia join_room: o servidor atualiza o time do participante existente
+    // (mesmo userId), mantendo voto e sessão. Se a conexão caiu, reconecta.
+    const socket = socketRef.current;
+    if (!socket) return;
+    const payload = { sessionId, userId, userName, team };
+    if (socket.connected) {
+      socket.emit("join_room", payload);
+    } else {
+      socket.once("connect", () => socket.emit("join_room", payload));
+      socket.connect();
+    }
+  }
+
   /** 🔹 Verifica se o usuário está na sessão */
   function isCurrentUserOnSession () {
     return sessionData.participants.some((p) => p.userId === userId);
@@ -195,7 +216,7 @@ export function useSession () {
 
   return {
     sessionData,
-    user: { userId, userName },
+    user: { userId, userName, userTeam },
     selectedCard,
     countdown,
     inviteLink,
@@ -203,6 +224,7 @@ export function useSession () {
     handleSelectCard,
     handleFlipCards,
     handleNewVoting,
+    changeTeam,
     getVotedCards,
     setIsRevealed,
   };

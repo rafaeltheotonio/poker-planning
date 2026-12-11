@@ -6,13 +6,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import toast, { Toaster } from "react-hot-toast";
 import { useSession } from "@/components/useSession";
+import { TEAMS } from "@/components/teams";
 
-const TEAMS = [
-  { value: "organizer", labelKey: "teamOrganizer", color: "bg-purple-500" },
-  { value: "dev", labelKey: "teamDev", color: "bg-blue-500" },
-  { value: "qa", labelKey: "teamQA", color: "bg-green-500" },
-  { value: "ux", labelKey: "teamUX", color: "bg-pink-500" },
-];
 
 export default function JoinSessionPage () {
   const router = useRouter();
@@ -43,6 +38,8 @@ export default function JoinSessionPage () {
     localStorage.setItem("pokerUserName", name.trim());
     if (team) {
       localStorage.setItem("pokerUserTeam", team);
+    } else {
+      localStorage.removeItem("pokerUserTeam");
     }
     router.push(`/${sessionId}`);
   }

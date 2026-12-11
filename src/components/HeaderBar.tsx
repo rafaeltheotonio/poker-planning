@@ -4,15 +4,18 @@ import React from "react";
 import { FiChevronDown, FiClock } from "react-icons/fi";
 import { FaRegHandSpock } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import { SessionState } from "./useSession";
+import { SessionState, Team } from "./useSession";
+import { TEAMS } from "./teams";
 
 interface HeaderBarProps {
   sessionData: SessionState;
   userName: string;
+  userTeam: Team | null;
   onInviteOpen: () => void;
+  onChangeTeam: () => void;
 }
 
-export default function HeaderBar({ sessionData, userName, onInviteOpen }: HeaderBarProps) {
+export default function HeaderBar({ sessionData, userName, userTeam, onInviteOpen, onChangeTeam }: HeaderBarProps) {
   const { t } = useTranslation("common");
   
   return (
@@ -36,7 +39,16 @@ export default function HeaderBar({ sessionData, userName, onInviteOpen }: Heade
                 {userName ? userName[0].toUpperCase() : "?"}
               </span>
             </div> */}
-            <span className="font-medium text-sm">{userName}</span>
+            <button
+              type="button"
+              onClick={onChangeTeam}
+              title={t("changeTeam")}
+              className="flex items-center gap-2 font-medium text-sm px-2 py-1 rounded hover:bg-gray-100 transition"
+            >
+              <span className={`w-2.5 h-2.5 rounded-full ${TEAMS.find((item) => item.value === userTeam)?.color ?? "bg-gray-400"}`} />
+              {userName}
+              <FiChevronDown size={14} className="text-gray-500" />
+            </button>
           </div>
 
           <button
