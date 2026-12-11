@@ -38,7 +38,7 @@ export default function SessionPage () {
 
       {
         sessionData.isRevealed
-          ? <VoteSummary votes={sessionData.participants.map(p => p.selectedCard || "")} />
+          ? <VoteSummary participants={sessionData.participants} />
           : <VoteBar cards={cards} selectedCard={selectedCard} onSelectCard={handleSelectCard} disabled={sessionData.isRevealed} />
       }
 
